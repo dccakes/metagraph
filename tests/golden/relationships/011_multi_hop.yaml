@@ -1,0 +1,25 @@
+# Golden Test 011: Multi-Hop Relationship
+# Traverse multiple relationships in a chain
+
+description: "Match a two-hop path: Customer -> Order -> Product"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)-[:PLACED]->(o:Order)-[:CONTAINS]->(p:Product)
+  RETURN c.name AS customer, p.title AS product
+
+sql: |
+  SELECT
+    "customers"."name" AS "customer",
+    "products"."title" AS "product"
+  FROM "customers"
+  JOIN "orders" ON "customers"."id" = "orders"."customer_id"
+  JOIN "order_items" ON "orders"."id" = "order_items"."order_id"
+  JOIN "products" ON "order_items"."product_id" = "products"."id"
+
+tags:
+  - relationship
+  - multi-hop
+  - join
+  - chain

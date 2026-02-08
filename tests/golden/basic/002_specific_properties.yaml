@@ -1,0 +1,21 @@
+# Golden Test 002: Return Specific Properties
+# Select only specific columns from a node
+
+description: "Match nodes and return only specific properties"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)
+  RETURN c.name, c.email
+
+sql: |
+  SELECT
+    "customers"."name",
+    "customers"."email"
+  FROM "customers"
+
+tags:
+  - basic
+  - match
+  - properties

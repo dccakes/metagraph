@@ -1,0 +1,23 @@
+# Golden Test 005: Limit Clause
+# Restrict number of returned results
+
+description: "Match nodes with a LIMIT clause"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (p:Product)
+  RETURN p.title, p.price
+  LIMIT 10
+
+sql: |
+  SELECT
+    "products"."title",
+    "products"."price"
+  FROM "products"
+  LIMIT 10
+
+tags:
+  - basic
+  - limit
+  - pagination

@@ -1,0 +1,21 @@
+# Golden Test 003: Property Aliasing
+# Rename properties in the return clause
+
+description: "Return properties with aliases using AS"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)
+  RETURN c.name AS customer_name, c.email AS contact_email
+
+sql: |
+  SELECT
+    "customers"."name" AS "customer_name",
+    "customers"."email" AS "contact_email"
+  FROM "customers"
+
+tags:
+  - basic
+  - alias
+  - properties

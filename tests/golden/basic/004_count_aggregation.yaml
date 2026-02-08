@@ -1,0 +1,22 @@
+# Golden Test 004: Count Aggregation
+# Basic aggregation with count()
+
+description: "Count all nodes of a type"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)
+  RETURN count(c) AS total_customers
+
+sql: |
+  SELECT
+    COUNT(*) AS "total_customers"
+  FROM "customers"
+
+expected_columns: ["total_customers"]
+
+tags:
+  - basic
+  - aggregation
+  - count

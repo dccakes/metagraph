@@ -1,0 +1,28 @@
+# Golden Test 012: Undirected Relationship
+# Match relationship in either direction
+
+description: "Match relationship without direction specification"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (p1:Product)-[:SIMILAR_TO]-(p2:Product)
+  RETURN p1.title, p2.title
+
+sql: |
+  SELECT
+    "p1"."title",
+    "p2"."title"
+  FROM "products" AS "p1"
+  JOIN "product_similarities" ON "p1"."id" = "product_similarities"."product_a_id"
+     OR "p1"."id" = "product_similarities"."product_b_id"
+  JOIN "products" AS "p2" ON (
+    "p2"."id" = "product_similarities"."product_a_id"
+    OR "p2"."id" = "product_similarities"."product_b_id"
+  )
+  WHERE "p1"."id" <> "p2"."id"
+
+tags:
+  - relationship
+  - undirected
+  - bidirectional

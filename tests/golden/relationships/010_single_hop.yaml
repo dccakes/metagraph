@@ -1,0 +1,23 @@
+# Golden Test 010: Single Hop Relationship
+# Basic relationship traversal between two nodes
+
+description: "Match a single-hop relationship between Customer and Order"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)-[:PLACED]->(o:Order)
+  RETURN c.name, o.order_date, o.total_amount
+
+sql: |
+  SELECT
+    "customers"."name",
+    "orders"."order_date",
+    "orders"."total_amount"
+  FROM "customers"
+  JOIN "orders" ON "customers"."id" = "orders"."customer_id"
+
+tags:
+  - relationship
+  - single-hop
+  - join

@@ -1,0 +1,26 @@
+# Golden Test 022: Compound Filter
+# WHERE clause with AND/OR boolean logic
+
+description: "Filter with compound boolean conditions"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)
+  WHERE c.city = 'New York' OR c.city = 'Los Angeles'
+  AND c.created_at > date('2024-01-01')
+  RETURN c.name, c.city
+
+sql: |
+  SELECT
+    "customers"."name",
+    "customers"."city"
+  FROM "customers"
+  WHERE ("customers"."city" = 'New York' OR "customers"."city" = 'Los Angeles')
+    AND "customers"."created_at" > '2024-01-01'
+
+tags:
+  - filter
+  - where
+  - boolean
+  - compound

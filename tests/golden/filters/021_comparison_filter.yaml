@@ -1,0 +1,26 @@
+# Golden Test 021: Comparison Filter
+# WHERE clause with greater than / less than
+
+description: "Filter with numeric comparison operators"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (p:Product)
+  WHERE p.price > 100
+  RETURN p.title, p.price
+  ORDER BY p.price DESC
+
+sql: |
+  SELECT
+    "products"."title",
+    "products"."price"
+  FROM "products"
+  WHERE "products"."price" > 100
+  ORDER BY "products"."price" DESC
+
+tags:
+  - filter
+  - where
+  - comparison
+  - order-by

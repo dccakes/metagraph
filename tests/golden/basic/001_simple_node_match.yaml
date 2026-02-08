@@ -1,0 +1,24 @@
+# Golden Test 001: Simple Node Match
+# Most basic Cypher query - match all nodes of a type
+
+description: "Match all nodes of a single type and return all properties"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)
+  RETURN c
+
+sql: |
+  SELECT
+    "customers"."id",
+    "customers"."name",
+    "customers"."email",
+    "customers"."city",
+    "customers"."created_at"
+  FROM "customers"
+
+tags:
+  - basic
+  - match
+  - node

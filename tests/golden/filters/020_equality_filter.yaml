@@ -1,0 +1,23 @@
+# Golden Test 020: Equality Filter
+# Basic WHERE clause with equality comparison
+
+description: "Filter nodes with equality condition in WHERE clause"
+
+schema: ecommerce
+
+cypher: |
+  MATCH (c:Customer)
+  WHERE c.city = 'New York'
+  RETURN c.name, c.email
+
+sql: |
+  SELECT
+    "customers"."name",
+    "customers"."email"
+  FROM "customers"
+  WHERE "customers"."city" = 'New York'
+
+tags:
+  - filter
+  - where
+  - equality
