@@ -1,0 +1,183 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "metagraph"
+version = "0.1.0"
+description = "Translate graph queries into standard PostgreSQL SQL"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+authors = [
+    { name = "Diego" },
+]
+keywords = ["postgresql", "graph", "cypher", "sql", "database"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries",
+    "Typing :: Typed",
+]
+
+dependencies = [
+    "typer>=0.12",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "asyncpg>=0.29",
+    "sqlalchemy>=2.0",
+    "antlr4-python3-runtime>=4.13",
+    "anthropic>=0.40",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "pyyaml>=6.0",
+    "networkx>=3.0",
+    "rich>=13.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "pytest-timeout>=2.3",
+    "hypothesis>=6.0",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "pre-commit>=3.7",
+    "import-linter>=2.0",
+    "coverage>=7.5",
+]
+mcp = [
+    "fastmcp>=0.1",
+]
+
+[project.scripts]
+graphflow = "graphflow.adapters.cli.main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/graphflow"]
+
+# ── Ruff ──
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+    "TCH", # flake8-type-checking
+    "RUF", # ruff-specific rules
+]
+ignore = [
+    "E501",   # line length (handled by formatter)
+    "B008",   # function call in default argument (needed for Typer)
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["graphflow"]
+force-sort-within-sections = true
+
+# ── MyPy ──
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = [
+    "antlr4.*",
+    "asyncpg.*",
+]
+ignore_missing_imports = true
+
+# ── Pytest ──
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "integration: marks tests that require external services (PostgreSQL, APIs)",
+    "golden: marks golden file translator tests",
+    "security: marks SQL injection and safety tests",
+    "performance: marks performance regression tests",
+    "slow: marks tests that take > 5 seconds",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+# ── Coverage ──
+
+[tool.coverage.run]
+source = ["src/graphflow"]
+omit = [
+    "*/infrastructure/translator/parser/generated/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if TYPE_CHECKING:",
+    "\\.\\.\\.",
+]
+
+# ── Import Linter ──
+
+[tool.importlinter]
+root_packages = ["graphflow"]
+
+[[tool.importlinter.contracts]]
+name = "Domain has no outward dependencies"
+type = "forbidden"
+source_modules = ["graphflow.domain"]
+forbidden_modules = [
+    "graphflow.use_cases",
+    "graphflow.infrastructure",
+    "graphflow.adapters",
+    "graphflow.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "Use cases depend only on domain"
+type = "forbidden"
+source_modules = ["graphflow.use_cases"]
+forbidden_modules = [
+    "graphflow.infrastructure",
+    "graphflow.adapters",
+    "graphflow.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "Infrastructure does not depend on use cases or adapters"
+type = "forbidden"
+source_modules = ["graphflow.infrastructure"]
+forbidden_modules = [
+    "graphflow.use_cases",
+    "graphflow.adapters",
+    "graphflow.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "Adapters do not import infrastructure directly"
+type = "forbidden"
+source_modules = ["graphflow.adapters"]
+forbidden_modules = [
+    "graphflow.infrastructure",
+]
